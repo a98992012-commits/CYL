@@ -41,9 +41,10 @@
   const pageHead = (title,desc,action="") => `<div class="page-head"><div><h2>${title}</h2><div class="muted">${desc}</div></div>${action}</div>`;
   const btn = (label,action,cls="button button-primary") => `<button class="${cls}" data-action="${action}">${label}</button>`;
   const empty = text => `<div class="empty-state">${text}</div>`;
-  const positionCard = (p, showYears=false) => {
+  const positionCard = (p, showYears=false, showOnlineDate=false) => {
     const c = getCyl(p.cylinderId);
-    return `<div class="slot ${c?"":"empty"}"><div class="slot-number">${showYears?"NO.":"位置 "}${p.slot}</div><div class="slot-code">${c?esc(c.code):"未安裝"}</div><div class="slot-days">${c?(showYears?fmtOverviewDays(currentDays(c)):fmtDays(currentDays(c))):"—"}</div>${btn(c?"更換":"安裝",`position:${p.id}`,"button button-light button-small")}</div>`;
+    const activePeriod=c?(c.periods||[]).find(x=>!x.endDate):null;
+    return `<div class="slot ${c?"":"empty"}"><div class="slot-number">${showYears?"NO.":"位置 "}${p.slot}</div><div class="slot-code">${c?esc(c.code):"未安裝"}</div><div class="slot-days">${c?(showYears?fmtOverviewDays(currentDays(c)):fmtDays(currentDays(c))):"—"}</div>${c&&showOnlineDate&&activePeriod?'<div class="muted" style="font-size:12px;margin:4px 0 8px">上線日期：'+dateText(activePeriod.startDate)+'</div>':""}${btn(c?"更換":"安裝",`position:${p.id}`,"button button-light button-small")}</div>`;
   };
   function overview() {
     const cylinders=activeCylinders(), used=cylinders.filter(c=>c.status==="in_use").length;
@@ -79,7 +80,7 @@
   function online() {
     const areas=["1號入料","1號出料","2號入料","2號出料"];
     app.innerHTML=pageHead("線上設備管理","查看 16 個安裝位置，安裝或更換時會自動建立使用期間紀錄。",btn("新增油壓缸","add-cylinder"))
-      +`<div class="furnace-grid">${[1,2].map(n=>`<section class="furnace"><h3>${n}號加熱爐</h3><div class="area-grid">${areas.filter(a=>a.startsWith(n+"號")).map(area=>`<div class="area-card"><h4>${area}端</h4><div class="slots">${state.positions.filter(p=>p.area===area).map(positionCard).join("")}</div></div>`).join("")}</div></section>`).join("")}</div>`
+      +`<div class="furnace-grid">${[1,2].map(n=>`<section class="furnace"><h3>${n}號加熱爐</h3><div class="area-grid">${areas.filter(a=>a.startsWith(n+"號")).map(area=>`<div class="area-card"><h4>${area}端</h4><div class="slots">${state.positions.filter(p=>p.area===area).map(p=>positionCard(p,false,true)).join("")}</div></div>`).join("")}</div></section>`).join("")}</div>`
       +`<section class="panel" style="margin-top:16px"><h3>目前線上油壓缸明細</h3>${cylinderTable(activeCylinders().filter(c=>c.status==="in_use"),true)}</section>`;
   }
   function spares() {
